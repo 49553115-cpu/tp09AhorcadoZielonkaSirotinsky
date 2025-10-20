@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AhorcadORT - Juego</title>
+</head>
+<body>
+    <h1>AhorcadORT</h1>
+    <h3>Jugador: <span id="nombreJugador"></span></h3>
+    
+    <p>Intentos: <span id="contadorIntentos">0</span></p>
+
+    <div id="palabraContainer"></div>
+
+    <hr>
+
+    <p><strong>Letras arriesgadas:</strong></p>
+    <div id="letrasUsadas"></div>
+
+    <hr>
+
+    <p>Ingresa una letra o palabra:</p>
+    <input type="text" id="inputLetra">
+    <br><br>
+
+    <button onclick="arriesgarLetra()">Arriesgar Letra</button>
+    <button onclick="arriesgarPalabra()">Arriesgar Palabra</button>
+    
+    <form id="formFin" method="post" action="/Home/FinJuego">
+        <input type="hidden" name="intentos" id="intentosHidden">
+        <button type="submit" id="btnFin" style="display: none;">Finalizar</button>
+    </form>
+
+    <script>
+        const palabraCompleta = "@ViewBag.Palabra";
+        const nombreUsuario = "@ViewBag.Username";
+        let palabraActual = [];
+        let letrasUsadas = [];
+        let intentos = 0;
+
+        function inicializarJuego() {
+            document.getElementById("nombreJugador").innerHTML = nombreUsuario;
+            
+            for (let i = 0; i < palabraCompleta.length; i++) {
+                palabraActual.push("_");
+            }
+            mostrarPalabra();
+        }
+
+        function mostrarPalabra() {
+            const container = document.getElementById("palabraContainer");
+            let palabraHTML = "";
+            
+            for (let i = 0; i < palabraActual.length; i++) {
+                palabraHTML += palabraActual[i] + " ";
+            }
+            
+            container.innerHTML = palabraHTML;
+        }
+
+        function actualizarIntentos() {
+            intentos++;
+            document.getElementById("contadorIntentos").innerHTML = intentos;
+        }
+
+        function agregarLetraUsada(letra) {
+            if (!letrasUsadas.includes(letra)) {
+                letrasUsadas.push(letra);
+                const letrasHTML = letrasUsadas.join(", ");
+                document.getElementById("letrasUsadas").innerHTML = letrasHTML;
+            }
+        }
+
+        function arriesgarLetra() {
+            const input = document.getElementById("inputLetra");
+            const letra = input.value.toUpperCase();
+            
+            if (letra.length !== 1) {
+                return;
+            }
+
+            if (letrasUsadas.includes(letra)) {
+                return;
+            }
+
+            agregarLetraUsada(letra);
+            let encontrada = false;
+
+            for (let i = 0; i < palabraCompleta.length; i++) {
+                if (palabraCompleta[i] === letra) {
+                    palabraActual[i] = letra;
+                    encontrada = true;
+                }
+            }
+
+            if (!encontrada) {
+                actualizarIntentos();
+            }
+
+            mostrarPalabra();
+            input.value = "";
+
+            verificarVictoria();
+        }
+
+        function verificarVictoria() {
+            if (!palabraActual.includes("_")) {
+                document.getElementById("intentosHidden").value = intentos;
+                document.getElementById("btnFin").style.display = "inline-block";
+            }
+        }
+
+        function arriesgarPalabra() {
+            const input = document.getElementById("inputLetra");
+            const palabraArriesgada = input.value.toUpperCase();
+            
+            if (palabraArriesgada.length === 0) {
+                return;
+            }
+
+            actualizarIntentos();
+
+            if (palabraArriesgada === palabraCompleta) {
+                for (let i = 0; i < palabraCompleta.length; i++) {
+                    palabraActual[i] = palabraCompleta[i];
+                }
+                mostrarPalabra();
+                document.getElementById("intentosHidden").value = intentos;
+                
+            } else {
+                window.location.href = "/Home/Index";
+            }
+
+            input.value = "";
+        }
+
+        inicializarJuego();
+    </script>
+</body>
+</html>

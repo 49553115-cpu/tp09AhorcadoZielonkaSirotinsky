@@ -1,0 +1,46 @@
+﻿@{
+    ViewData["Title"] = "AhorcadORT";
+}
+
+<h1>AhorcadORT</h1>
+
+<h2>Comenzar Juego</h2>
+<form asp-action="Comenzar" method="post">
+    <p>Nombre de Usuario:</p>
+    <input type="text" name="username" required>
+    
+    <p>Selecciona la Dificultad:</p>
+    <select name="dificultad" required>
+        <option value="1">Fácil (4-5 letras)</option>
+        <option value="2">Media (6-7 letras)</option>
+        <option value="3">Difícil (8-9 letras)</option>
+        <option value="4">Experto (10+ letras)</option>
+    </select>
+    
+    <br><br>
+    <button type="submit">Jugar</button>
+</form>
+
+<hr>
+
+@if (ViewBag.Jugadores != null && ViewBag.Jugadores.Count > 0)
+{
+    <h2>Tabla de Posiciones</h2>
+            <tr>
+                <th>Posición</th>
+                <th>Jugador</th>
+                <p>Intentos fallidos:</p>
+            </tr>
+     <body>
+            @foreach (var jugador in ViewBag.Jugadores)
+            {
+                int posicion = ViewBag.Jugadores.IndexOf(jugador) + 1;
+                <tr>
+                    <td>@posicion</td>
+                    <td>@jugador.Nombre</td>
+                    <td>@jugador.CantidadIntentos</td>
+                </tr>
+            }
+        </body>
+
+}
